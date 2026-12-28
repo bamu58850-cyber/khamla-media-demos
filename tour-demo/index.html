@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LanXang Private Driver & Tours — Direct Booking Demo</title>
+<style>
+  :root {
+    --emerald: #0B3D2E;
+    --gold: #D19A2A;
+    --gold-soft: #F6DC97;
+    --bg: #F5F2EB;
+    --card: #FFFFFF;
+    --ink: #13251D;
+    --muted: #5A6B62;
+    --line: #E5DFD2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, "Segoe UI", "Leelawadee UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+  }
+  .demo-bar {
+    background: #1A1A1A; color: var(--gold-soft);
+    text-align: center; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.6px; padding: 7px 12px;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 480px; margin: 0 auto; background: var(--bg);
+    min-height: 100vh; padding-bottom: 96px;
+    overflow-x: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.08);
+  }
+  .hero {
+    position: relative; height: 320px; overflow: hidden; background: var(--emerald);
+  }
+  .hero img { width: 100%; height: 100%; object-fit: cover; }
+  .hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(8,31,23,0.58) 0%, rgba(8,31,23,0.18) 42%, rgba(8,31,23,0.9) 100%);
+  }
+  .hero-top {
+    position: absolute; top: 14px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; align-items: center; z-index: 3; gap: 8px;
+  }
+  .loc-pill {
+    background: rgba(0,0,0,0.48); border: 1px solid rgba(246,220,151,0.45);
+    color: var(--gold-soft); font-size: 12px; font-weight: 700;
+    padding: 5px 12px; border-radius: 999px; white-space: nowrap;
+  }
+  .langs {
+    display: flex; gap: 3px; background: rgba(0,0,0,0.52);
+    padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22);
+  }
+  .langs button {
+    border: none; background: transparent; color: #E5E7EB;
+    font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; cursor: pointer;
+  }
+  .langs button.active { background: var(--gold); color: #0E231A; }
+  .hero-body { position: absolute; bottom: 20px; left: 18px; right: 18px; z-index: 3; color: #fff; }
+  .rating { font-size: 12.5px; font-weight: 700; color: var(--gold-soft); margin-bottom: 4px; }
+  .hero-body h1 { font-size: 26px; font-weight: 900; line-height: 1.15; }
+  .hero-body p { font-size: 13.5px; color: #E2F1EA; margin-top: 6px; }
+
+  .sec { padding: 20px 16px 0; }
+  .sec-title {
+    font-size: 18px; font-weight: 900; color: var(--emerald);
+    margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sec-tag {
+    font-size: 11px; font-weight: 800; background: #DCFCE7; color: #166534;
+    padding: 3px 9px; border-radius: 999px;
+  }
+
+  .route-card {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 16px; padding: 14px 16px; margin-bottom: 11px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    cursor: pointer; box-shadow: 0 4px 14px rgba(11,61,46,0.05);
+  }
+  .route-card.selected {
+    border-color: var(--emerald); background: #F2F7F4;
+  }
+  .r-name { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+  .r-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .r-price {
+    font-size: 19px; font-weight: 900; color: var(--emerald); white-space: nowrap;
+  }
+  .r-price small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; text-align: right; }
+
+  .book-card {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 18px; padding: 16px; box-shadow: 0 6px 20px rgba(11,61,46,0.06);
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%; padding: 10px 12px; border-radius: 11px;
+    border: 1.5px solid var(--line); font-size: 14px; color: var(--ink); background: #FAF9F6;
+  }
+  .cta-main {
+    margin-top: 10px; width: 100%; padding: 14px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #16A34A, #15803D);
+    color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(22,163,74,0.28);
+  }
+  .note { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 40;
+  }
+  .bb-price span { display: block; font-size: 11px; color: var(--muted); }
+  .bb-price b { font-size: 18px; color: var(--emerald); font-weight: 900; }
+  .bb-btn {
+    background: var(--emerald); color: #fff; border: none;
+    padding: 12px 24px; border-radius: 12px; font-size: 14.5px; font-weight: 800; cursor: pointer;
+  }
+  .wa-float {
+    position: fixed; right: max(16px, calc(50% - 224px)); bottom: 76px;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: #25D366; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(37,211,102,0.45); text-decoration: none; z-index: 50;
+  }
+  .wa-float svg { width: 28px; height: 28px; fill: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo-bar">DEMO PREVIEW · SAMPLE ROUTES · KHAMLA MEDIA</div>
+
+  <div class="hero">
+    <img src="assets/hero.jpg" alt="Luang Prabang Private Tours" />
+    <div class="hero-top">
+      <div class="loc-pill">📍 Luang Prabang</div>
+      <div class="langs" id="langBar">
+        <button data-lang="en" class="active">EN</button>
+        <button data-lang="la">LA</button>
+        <button data-lang="zh">ZH</button>
+        <button data-lang="th">TH</button>
+        <button data-lang="fr">FR</button>
+      </div>
+    </div>
+    <div class="hero-body">
+      <div class="rating">★★★★★ 5.0 · Private AC Car / Minivan</div>
+      <h1 id="t-name">LanXang Driver &amp; Tours</h1>
+      <p id="t-sub">Fixed transparent prices · On-time pickup · Direct WhatsApp booking</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">
+      <span id="t-routes">Popular Routes &amp; Prices</span>
+      <span class="sec-tag" id="t-tag">Tap to select</span>
+    </div>
+
+    <div class="route-card selected" data-id="falls" data-price="$45" onclick="pickRoute(this)">
+      <div>
+        <div class="r-name" id="r1-n">Kuang Si Falls Half-Day</div>
+        <div class="r-meta" id="r1-m">Private car · Stop at buffalo farm · Flexible wait</div>
+      </div>
+      <div class="r-price">$45<small id="r1-u">per car</small></div>
+    </div>
+
+    <div class="route-card" data-id="train" data-price="$12" onclick="pickRoute(this)">
+      <div>
+        <div class="r-name" id="r2-n">Train Station ⇄ Hotel</div>
+        <div class="r-meta" id="r2-m">Name sign pickup · Luggage help · On-time</div>
+      </div>
+      <div class="r-price">$12<small id="r2-u">one way</small></div>
+    </div>
+
+    <div class="route-card" data-id="airport" data-price="$9" onclick="pickRoute(this)">
+      <div>
+        <div class="r-name" id="r3-n">Airport ⇄ Hotel Transfer</div>
+        <div class="r-meta" id="r3-m">Flight tracking · Direct to hotel door</div>
+      </div>
+      <div class="r-price">$9<small id="r3-u">one way</small></div>
+    </div>
+
+    <div class="route-card" data-id="fullday" data-price="$65" onclick="pickRoute(this)">
+      <div>
+        <div class="r-name" id="r4-n">Luang Prabang Full-Day</div>
+        <div class="r-meta" id="r4-m">Temples · Viewpoint · Pak Ou Cave / custom stops</div>
+      </div>
+      <div class="r-price">$65<small id="r4-u">up to 8 hrs</small></div>
+    </div>
+  </div>
+
+  <div class="sec" id="book-section">
+    <div class="sec-title"><span id="t-book">Quick Booking Request</span></div>
+    <div class="book-card">
+      <div class="field-row">
+        <div>
+          <label id="l-date">Travel Date</label>
+          <input type="date" id="tdate" />
+        </div>
+        <div>
+          <label id="l-pax">Passengers</label>
+          <select id="pax">
+            <option>1–2</option><option selected>3–4</option><option>5–8 (Van)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label id="l-hotel">Hotel / Pickup Point</label>
+        <input type="text" id="pickup" placeholder="e.g. Old Quarter Hotel / Station" />
+      </div>
+      <button class="cta-main" onclick="bookWA()" id="btn-cta">Book on WhatsApp · 0% Fee</button>
+      <div class="note" id="t-note">Pay driver directly · Free cancellation before pickup</div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <div class="bb-price">
+    <span id="bb-label">Selected Trip</span>
+    <b id="bb-val">$45</b>
+  </div>
+  <button class="bb-btn" onclick="document.getElementById('book-section').scrollIntoView({behavior:'smooth'})" id="bb-btn">Book Now</button>
+</div>
+
+<a class="wa-float" href="javascript:void(0)" onclick="bookWA()" aria-label="WhatsApp Booking">
+  <svg viewBox="0 0 32 32"><path d="M16 3C8.82 3 3 8.82 3 16c0 2.3.6 4.55 1.74 6.53L3 29l6.65-1.74A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm0 23.6c-2.02 0-4-.54-5.73-1.57l-.41-.24-3.95 1.03 1.05-3.85-.27-.4A10.57 10.57 0 0 1 5.4 16c0-5.84 4.76-10.6 10.6-10.6S26.6 10.16 26.6 16 21.84 26.6 16 26.6zm5.82-7.94c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.71.16-.21.32-.82 1.03-1 1.24-.18.21-.37.24-.69.08-.32-.16-1.34-.49-2.56-1.57-.95-.84-1.59-1.88-1.77-2.2-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.71-1.72-.98-2.35-.26-.62-.52-.54-.71-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.65s1.14 3.07 1.3 3.28c.16.21 2.24 3.42 5.43 4.8.76.33 1.35.52 1.81.67.76.24 1.46.21 2 .13.61-.09 1.88-.77 2.15-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37z"/></svg>
+</a>
+
+<script>
+const I18N = {
+  en: {
+    sub: "Fixed transparent prices · On-time pickup · Direct WhatsApp booking",
+    routes: "Popular Routes & Prices", tag: "Tap to select",
+    r1n: "Kuang Si Falls Half-Day", r1m: "Private car · Stop at buffalo farm · Flexible wait", u1: "per car",
+    r2n: "Train Station ⇄ Hotel", r2m: "Name sign pickup · Luggage help · On-time", u2: "one way",
+    r3n: "Airport ⇄ Hotel Transfer", r3m: "Flight tracking · Direct to hotel door", u3: "one way",
+    r4n: "Luang Prabang Full-Day", r4m: "Temples · Viewpoint · Pak Ou Cave / custom stops", u4: "up to 8 hrs",
+    book: "Quick Booking Request", lDate: "Travel Date", lPax: "Passengers", lHotel: "Hotel / Pickup Point",
+    cta: "Book on WhatsApp · 0% Fee", note: "Pay driver directly · Free cancellation before pickup",
+    bbL: "Selected Trip", bbBtn: "Book Now"
+  },
+  la: {
+    sub: "ລາຄາຊັດເຈນ · ຮັບຕົງເວລາ · ຈອງຜ່ານ WhatsApp ໂດຍຕົງ",
+    routes: "ເສັ້ນທາງຍອດນິຍົມ & ລາຄາ", tag: "ກົດເລືອກໄດ້",
+    r1n: "ນ້ຳຕົກຕາດກວາງຊີ ເຄິ່ງມື້", r1m: "ລົດສ່ວນຕົວ · ແວ່ຟາມຄວາຍ · ລໍຖ້າໄດ້", u1: "ຕໍ່ຄັນ",
+    r2n: "ສະຖານີລົດໄຟ ⇄ ໂຮງແຮມ", r2m: "ຖືປ້າຍຊື່ຮັບ · ຊ່ວຍຍົກກະເປົາ · ຕົງເວລາ", u2: "ຕໍ່ຖ້ຽວ",
+    r3n: "ສະໜາມບິນ ⇄ ໂຮງແຮມ", r3m: "ຕິດຕາມຖ້ຽວບິນ · ສົ່ງຮອດໜ້າໂຮງແຮມ", u3: "ຕໍ່ຖ້ຽວ",
+    r4n: "ທົວຫຼວງພະບາງ ເຕັມມື້", r4m: "ວັດ · ຈຸດຊົມວິວ · ຖ້ຳຕິ່ງ / ແວ່ຕາມໃຈ", u4: "ສູງສຸດ 8 ຊມ.",
+    book: "ສົ່ງຄຳຂໍຈອງລົດ", lDate: "ວັນເດີນທາງ", lPax: "ຈຳນວນຄົນ", lHotel: "ໂຮງແຮມ / ຈຸດຮັບ",
+    cta: "ຈອງຜ່ານ WhatsApp · ບໍ່ຫັກ %", note: "ຈ່າຍກັບຄົນຂັບໂດຍຕົງ · ຍົກເລີກຟຣີກ່ອນຮັບ",
+    bbL: "ເສັ້ນທາງທີ່ເລືອກ", bbBtn: "ຈອງເລີຍ"
+  },
+  zh: {
+    sub: "明码标价 · 准时接送 · WhatsApp 一键直订",
+    routes: "热门路线与参考价", tag: "点击选择",
+    r1n: "光西瀑布半日包车", r1m: "独立专车 · 可顺停水牛农场 · 灵活等候", u1: "每车",
+    r2n: "高铁站 ⇄ 酒店接送", r2m: "举牌接站 · 帮忙提行李 · 准时抵达", u2: "单程",
+    r3n: "机场 ⇄ 酒店接送", r3m: "航班追踪 · 直达酒店门口", u3: "单程",
+    r4n: "琅勃拉邦全天包车", r4m: "寺庙 · 观景台 · 帕乌洞/自由停靠", u4: "最多 8 小时",
+    book: "快速预约用车", lDate: "出发日期", lPax: "乘车人数", lHotel: "酒店 / 接送点",
+    cta: "WhatsApp 立即预订 · 零抽成", note: "现场直接付给司机 · 出发前可免费取消",
+    bbL: "已选路线", bbBtn: "立即预订"
+  },
+  th: {
+    sub: "ราคาชัดเจน · รับตรงเวลา · จองตรงผ่าน WhatsApp",
+    routes: "เส้นทางยอดนิยมและราคา", tag: "แตะเพื่อเลือก",
+    r1n: "น้ำตกตาดกวางสี ครึ่งวัน", r1m: "รถส่วนตัว · แวะฟาร์มควาย · รอได้ยืดหยุ่น", u1: "ต่อคัน",
+    r2n: "สถานีรถไฟ ⇄ โรงแรม", r2m: "ถือป้ายรับ · ช่วยยกกระเป๋า · ตรงเวลา", u2: "ต่อเที่ยว",
+    r3n: "สนามบิน ⇄ โรงแรม", r3m: "ติดตามเที่ยวบิน · ส่งถึงหน้าโรงแรม", u3: "ต่อเที่ยว",
+    r4n: "เที่ยวหลวงพระบาง เต็มวัน", r4m: "วัด · จุดชมวิว · ถ้ำติ่ง / แวะได้ตามใจ", u4: "สูงสุด 8 ชม.",
+    book: "จองรถด่วน", lDate: "วันที่เดินทาง", lPax: "จำนวนผู้โดยสาร", lHotel: "โรงแรม / จุดรับ",
+    cta: "จองผ่าน WhatsApp · ไม่หัก %", note: "จ่ายกับคนขับโดยตรง · ยกเลิกฟรีก่อนรับ",
+    bbL: "เส้นทางที่เลือก", bbBtn: "จองเลย"
+  },
+  fr: {
+    sub: "Tarifs fixes · Ponctualité · Réservation WhatsApp directe",
+    routes: "Circuits & Tarifs", tag: "Touchez pour choisir",
+    r1n: "Cascades Kuang Si (demi-journée)", r1m: "Voiture privée · Arrêt ferme · Attente flexible", u1: "par voiture",
+    r2n: "Gare TGV ⇄ Hôtel", r2m: "Accueil pancarte · Aide bagages", u2: "aller simple",
+    r3n: "Aéroport ⇄ Hôtel", r3m: "Suivi vol · Porte-à-porte", u3: "aller simple",
+    r4n: "Journée complète Luang Prabang", r4m: "Temples · Panorama · Grottes Pak Ou", u4: "jusqu'à 8h",
+    book: "Demande de réservation", lDate: "Date", lPax: "Passagers", lHotel: "Hôtel / Point de prise",
+    cta: "Réserver sur WhatsApp · 0% frais", note: "Paiement direct au chauffeur",
+    bbL: "Trajet choisi", bbBtn: "Réserver"
+  }
+};
+
+let curLang = 'en', curPrice = '$45', curTitle = 'Kuang Si Falls Half-Day';
+document.getElementById('tdate').valueAsDate = new Date(Date.now() + 86400000 * 2);
+
+function pickRoute(el) {
+  document.querySelectorAll('.route-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  curPrice = el.dataset.price;
+  curTitle = el.querySelector('.r-name').textContent;
+  document.getElementById('bb-val').textContent = curPrice;
+}
+
+function setLang(l) {
+  curLang = l; const d = I18N[l];
+  document.querySelectorAll('#langBar button').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+  document.getElementById('t-sub').textContent = d.sub;
+  document.getElementById('t-routes').textContent = d.routes; document.getElementById('t-tag').textContent = d.tag;
+  document.getElementById('r1-n').textContent = d.r1n; document.getElementById('r1-m').textContent = d.r1m; document.getElementById('r1-u').textContent = d.u1;
+  document.getElementById('r2-n').textContent = d.r2n; document.getElementById('r2-m').textContent = d.r2m; document.getElementById('r2-u').textContent = d.u2;
+  document.getElementById('r3-n').textContent = d.r3n; document.getElementById('r3-m').textContent = d.r3m; document.getElementById('r3-u').textContent = d.u3;
+  document.getElementById('r4-n').textContent = d.r4n; document.getElementById('r4-m').textContent = d.r4m; document.getElementById('r4-u').textContent = d.u4;
+  document.getElementById('t-book').textContent = d.book; document.getElementById('l-date').textContent = d.lDate;
+  document.getElementById('l-pax').textContent = d.lPax; document.getElementById('l-hotel').textContent = d.lHotel;
+  document.getElementById('btn-cta').textContent = d.cta; document.getElementById('t-note').textContent = d.note;
+  document.getElementById('bb-label').textContent = d.bbL; document.getElementById('bb-btn').textContent = d.bbBtn;
+}
+
+document.querySelectorAll('#langBar button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+function bookWA() {
+  const dt = document.getElementById('tdate').value || 'TBD';
+  const px = document.getElementById('pax').value;
+  const pk = document.getElementById('pickup').value || 'TBD';
+  const msg = `[DEMO] Hi! I'd like to book:\n• Trip: ${curTitle} (${curPrice})\n• Date: ${dt} · Passengers: ${px}\n• Pickup: ${pk}`;
+  alert("DEMO PREVIEW — On your live site, this opens WhatsApp directly with this ready message:\n\n" + msg);
+}
+</script>
+</body>
+</html>
