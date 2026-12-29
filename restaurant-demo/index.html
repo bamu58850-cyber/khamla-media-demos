@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Champa Garden Kitchen — Interactive Menu Demo</title>
+<style>
+  :root {
+    --emerald: #0B3D2E;
+    --emerald-mid: #145943;
+    --gold: #D19A2A;
+    --gold-soft: #F6DC97;
+    --bg: #F5F2EB;
+    --card: #FFFFFF;
+    --ink: #13251D;
+    --muted: #5A6B62;
+    --line: #E5DFD2;
+    --danger: #B91C1C;
+    --danger-bg: #FEE2E2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, "Segoe UI", "Leelawadee UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+  }
+  .demo-bar {
+    background: #1A1A1A; color: var(--gold-soft);
+    text-align: center; font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.6px; padding: 7px 12px;
+  }
+  .wrap {
+    width: 100%; max-width: 480px; margin: 0 auto; background: var(--bg);
+    min-height: 100vh; padding-bottom: 112px; overflow-x: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.08);
+    position: relative;
+  }
+  .hero {
+    position: relative; height: 290px; overflow: hidden; background: var(--emerald);
+  }
+  .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(8,31,23,0.58) 0%, rgba(8,31,23,0.12) 45%, rgba(8,31,23,0.92) 100%);
+  }
+  .hero-top {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: center; z-index: 3; gap: 6px;
+  }
+  .loc-pill {
+    background: rgba(0,0,0,0.5); border: 1px solid rgba(246,220,151,0.45);
+    color: var(--gold-soft); font-size: 11.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .langs {
+    display: flex; gap: 2px; background: rgba(0,0,0,0.55);
+    padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22);
+  }
+  .langs button {
+    border: none; background: transparent; color: #E5E7EB;
+    font-size: 10.5px; font-weight: 800; padding: 4px 7px; border-radius: 999px; cursor: pointer;
+  }
+  .langs button.active { background: var(--gold); color: #0E231A; }
+  .hero-body { position: absolute; bottom: 18px; left: 16px; right: 16px; z-index: 3; color: #fff; }
+  .rating { font-size: 12px; font-weight: 700; color: var(--gold-soft); margin-bottom: 4px; }
+  .hero-body h1 { font-size: 24px; font-weight: 900; line-height: 1.15; }
+  .hero-body p { font-size: 13px; color: #E2F1EA; margin-top: 5px; }
+
+  .info-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    padding: 12px 14px 4px;
+  }
+  .info-box {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 8px 6px; text-align: center;
+    font-size: 11px; font-weight: 700; color: var(--emerald);
+  }
+  .info-box small { display: block; color: var(--muted); font-weight: 600; font-size: 10px; margin-top: 2px; }
+
+  .sec { padding: 18px 14px 0; }
+  .sec-title {
+    font-size: 17px; font-weight: 900; color: var(--emerald);
+    margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sec-tag {
+    font-size: 10.5px; font-weight: 800; background: #DCFCE7; color: #166534;
+    padding: 3px 9px; border-radius: 999px;
+  }
+
+  .dish-card {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 16px; overflow: hidden; margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(11,61,46,0.05);
+  }
+  .dish-media {
+    position: relative; height: 168px; background: #E9E4D8; overflow: hidden;
+  }
+  .dish-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dish-code {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(11,61,46,0.9); color: var(--gold-soft);
+    font-size: 12px; font-weight: 900; padding: 3px 9px; border-radius: 8px;
+  }
+  .dish-body { padding: 12px 14px; }
+  .dish-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .dish-name { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+  .dish-lao { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 1px; }
+  .dish-desc { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .tag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    background: #F0ECE1; color: #4A5A51;
+  }
+  .tag.hot { background: var(--danger-bg); color: var(--danger); }
+  .tag.veg { background: #DCFCE7; color: #166534; }
+  .tag.sig { background: #FEF3C7; color: #92400E; }
+
+  .dish-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line);
+  }
+  .price-box b { font-size: 17px; color: var(--emerald); font-weight: 900; }
+  .price-box small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .qty button {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1.5px solid var(--emerald); background: #fff; color: var(--emerald);
+    font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qty button.plus { background: var(--emerald); color: #fff; }
+  .qty span { min-width: 20px; text-align: center; font-size: 15px; font-weight: 800; }
+
+  .mini-card {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .mini-info b { font-size: 14.5px; color: var(--ink); display: block; }
+  .mini-info span { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+  .mini-price { font-size: 13px; font-weight: 800; color: var(--emerald); margin-top: 4px; }
+
+  .pref-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pref-btn {
+    border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 8px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .pref-btn.active {
+    border-color: var(--emerald); background: var(--emerald); color: #fff;
+  }
+
+  .tip-box {
+    margin: 16px 14px 0; padding: 12px 14px; border-radius: 14px;
+    background: #EBF4F0; border: 1px solid #C6DFD3;
+    font-size: 12.5px; color: #1B4332; line-height: 1.45;
+  }
+
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: rgba(255,255,255,0.97); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; z-index: 40;
+  }
+  .bb-price span { display: block; font-size: 11px; color: var(--muted); }
+  .bb-price b { font-size: 17px; color: var(--emerald); font-weight: 900; }
+  .bb-btn {
+    background: var(--emerald); color: #fff; border: none;
+    padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .bb-btn:disabled { background: #94A3B8; cursor: not-allowed; }
+
+  .wa-fab {
+    position: fixed; right: max(16px, calc(50% - 224px)); bottom: 78px;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: #25D366; color: #fff; border: none;
+    box-shadow: 0 6px 18px rgba(37,211,102,0.45);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 45; text-decoration: none;
+  }
+
+  /* Modal: Big Lao Order Screen */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 100;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+    background: #FFFFFF; border-radius: 22px; padding: 20px 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  }
+  .modal-head {
+    text-align: center; border-bottom: 2px solid var(--emerald);
+    padding-bottom: 10px; margin-bottom: 14px;
+  }
+  .modal-head .lao-title { font-size: 21px; font-weight: 900; color: var(--emerald); }
+  .modal-head .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .order-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px dashed var(--line); gap: 8px;
+  }
+  .order-item .oi-left b { font-size: 18px; color: #0F172A; display: block; }
+  .order-item .oi-left small { font-size: 12px; color: var(--muted); }
+  .order-item .oi-qty {
+    font-size: 20px; font-weight: 900; color: var(--emerald);
+    background: #DCFCE7; padding: 4px 12px; border-radius: 10px; white-space: nowrap;
+  }
+  .order-prefs {
+    margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+    background: #FEF3C7; border: 1.5px solid #F59E0B;
+  }
+  .order-prefs b { display: block; font-size: 14px; color: #92400E; margin-bottom: 4px; }
+  .order-prefs span { display: inline-block; font-size: 15px; font-weight: 800; color: #78350F; margin-right: 10px; }
+  .order-total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--ink);
+  }
+  .order-total span { font-size: 15px; font-weight: 800; color: var(--ink); }
+  .order-total b { font-size: 22px; font-weight: 900; color: var(--emerald); }
+  .modal-actions { display: grid; gap: 8px; margin-top: 16px; }
+  .m-btn {
+    width: 100%; padding: 13px; border-radius: 12px; border: none;
+    font-size: 15px; font-weight: 800; cursor: pointer; text-align: center;
+  }
+  .m-btn.wa { background: #16A34A; color: #fff; text-decoration: none; display: block; }
+  .m-btn.close { background: #E2E8F0; color: #1E293B; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo-bar" id="demoBar">INTERACTIVE DEMO · SAMPLE RESTAURANT MENU (KHAMLA MEDIA)</div>
+
+  <div class="hero">
+    <img src="assets/hero.jpg" alt="Champa Garden Kitchen Luang Prabang" />
+    <div class="hero-top">
+      <div class="loc-pill" id="locPill">Luang Prabang · Old Town</div>
+      <div class="langs" id="langBar">
+        <button data-lang="en" class="active">EN</button>
+        <button data-lang="la">ລາວ</button>
+        <button data-lang="zh">中文</button>
+        <button data-lang="th">ไทย</button>
+        <button data-lang="fr">FR</button>
+      </div>
+    </div>
+    <div class="hero-body">
+      <div class="rating">★★★★★ 4.8 (326 Google Reviews)</div>
+      <h1 id="heroTitle">Champa Garden Kitchen</h1>
+      <p id="heroSub">Real dish photos, clear prices &amp; one-tap Lao order screen for staff.</p>
+    </div>
+  </div>
+
+  <div class="info-strip">
+    <div class="info-box"><span id="info1">10:30 – 22:00</span><small id="info1s">Open Daily</small></div>
+    <div class="info-box"><span id="info2">Cash / QR</span><small id="info2s">No Hidden Fee</small></div>
+    <div class="info-box"><span id="info3">No Staff Stress</span><small id="info3s">Lao Order Card</small></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">
+      <span id="secSig">Signature Dishes</span>
+      <span class="sec-tag" id="secTag">Photo + Price</span>
+    </div>
+    <div id="photoDishes"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">
+      <span id="secDrinks">Drinks &amp; Sides</span>
+    </div>
+    <div id="miniDishes"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">
+      <span id="secPrefs">Preferences / Allergies</span>
+    </div>
+    <div class="pref-grid" id="prefGrid"></div>
+  </div>
+
+  <div class="tip-box" id="tipBox">
+    Guests pick dishes with clear photos before walking in — then tap <b>"Show Lao Order"</b> at the table so kitchen staff read big Lao text with zero language mistakes.
+  </div>
+</div>
+
+<a class="wa-fab" id="waFab" href="#" target="_blank" aria-label="WhatsApp Booking" onclick="return openDemoWa(event)">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.86 9.86 0 0 0 12.04 2zm5.82 14.2c-.25.7-1.44 1.34-2 1.42-.51.08-1.15.11-1.85-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.39-.25.67-.15.27.1 1.73.82 2.02.97.3.15.49.22.57.35.07.12.07.72-.18 1.42z"/>
+  </svg>
+</a>
+
+<div class="bottom-bar">
+  <div class="bb-price">
+    <span id="bbLabel">0 items selected</span>
+    <b id="bbTotal">0 LAK</b>
+  </div>
+  <button class="bb-btn" id="showOrderBtn" disabled>Show Lao Order</button>
+</div>
+
+<div class="modal-bg" id="orderModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="lao-title">ລາຍການສັ່ງອາຫານ (ໃຫ້ທາງຮ້ານເບິ່ງ)</div>
+      <div class="sub" id="modalSub">Show this screen to staff · Demo Order</div>
+    </div>
+    <div id="orderItems"></div>
+    <div class="order-prefs" id="orderPrefsBox" style="display:none;">
+      <b>ໝາຍເຫດພິເສດ / Notes:</b>
+      <div id="orderPrefsList"></div>
+    </div>
+    <div class="order-total">
+      <span>ລວມທັງໝົດ / Total</span>
+      <b id="modalTotal">0 LAK</b>
+    </div>
+    <div class="modal-actions">
+      <a class="m-btn wa" id="modalWaBtn" href="#" target="_blank" onclick="return openDemoWa(event)">Book / Send Order via WhatsApp</a>
+      <button class="m-btn close" id="closeModalBtn">Back to Menu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const RATE = 21000; // approx LAK per USD for display only
+
+const I18N = {
+  en: {
+    demoBar: "INTERACTIVE DEMO · SAMPLE RESTAURANT MENU (KHAMLA MEDIA)",
+    loc: "Luang Prabang · Old Town",
+    heroSub: "Real dish photos, clear prices & one-tap Lao order screen for staff.",
+    info1s: "Open Daily", info2s: "No Hidden Fee", info3: "Lao Order Card", info3s: "Zero Misorder",
+    secSig: "Signature Dishes", secTag: "Photo + Price", secDrinks: "Drinks & Sides",
+    secPrefs: "Preferences / Allergies",
+    tip: 'Guests see clear dish photos & prices <b>before walking in</b> — then tap <b>"Show Lao Order"</b> so staff read big Lao text with zero language mistakes.',
+    itemsSel: n => `${n} item${n === 1 ? "" : "s"} selected`,
+    showBtn: "Show Lao Order",
+    modalSub: "Show this screen to staff · Demo Order",
+    modalWa: "Book / Send Order via WhatsApp",
+    close: "Back to Menu",
+    waAlert: "This is a live demo page! For your restaurant, this button sends the selected order directly to your WhatsApp."
+  },
+  la: {
+    demoBar: "ໜ້າຕົວຢ່າງ · ເມນູຮ້ານອາຫານແບບໂຕ້ຕອບ (KHAMLA MEDIA)",
+    loc: "ຫຼວງພະບາງ · ເມືອງເກົ່າ",
+    heroSub: "ຮູບອາຫານຈິງ ລາຄາຊັດເຈນ ແລະ ໜ້າສະແດງລາຍການພາສາລາວໂຕໃຫຍ່ໃຫ້ພະນັກງານເບິ່ງ.",
+    info1s: "ເປີດທຸກມື້", info2s: "ລາຄາຊັດເຈນ", info3: "ບັດສັ່ງພາສາລາວ", info3s: "ບໍ່ຜິດອໍເດີ",
+    secSig: "ເມນູແນະນຳ", secTag: "ຮູບ + ລາຄາ", secDrinks: "ເຄື່ອງດື່ມ & ຂອງຄຽງ",
+    secPrefs: "ຄວາມຕ້ອງການ / ອາການແພ້",
+    tip: 'ແຂກເຫັນຮູບ ແລະ ລາຄາຊັດເຈນ <b>ກ່ອນເຂົ້າຮ້ານ</b> — ກົດ <b>"ສະແດງອໍເດີພາສາລາວ"</b> ໃຫ້ພະນັກງານອ່ານງ່າຍ ບໍ່ສັ່ງຜິດ.',
+    itemsSel: n => `ເລືອກແລ້ວ ${n} ລາຍການ`,
+    showBtn: "ສະແດງອໍເດີພາສາລາວ",
+    modalSub: "ຍື່ນໜ້າຈໍນີ້ໃຫ້ພະນັກງານເບິ່ງ · ຕົວຢ່າງ",
+    modalWa: "ສັ່ງ / ຈອງໂຕະຜ່ານ WhatsApp",
+    close: "ກັບໄປເມນູ",
+    waAlert: "ນີ້ແມ່ນໜ້າຕົວຢ່າງ! ສຳລັບຮ້ານທ່ານ ປຸ່ມນີ້ຈະສົ່ງອໍເດີເຂົ້າ WhatsApp ຂອງຮ້ານໂດຍກົງ."
+  },
+  zh: {
+    demoBar: "交互演示版 · 餐厅带图点单样例（KHAMLA MEDIA）",
+    loc: "琅勃拉邦 · 老城区",
+    heroSub: "菜品实拍图、透明标价，一键生成老挝语大字点单屏给店员看。",
+    info1s: "每日营业", info2s: "明码标价", info3: "老挝语点单屏", info3s: "零错单漏单",
+    secSig: "招牌主菜", secTag: "带图 + 标价", secDrinks: "饮品与配餐",
+    secPrefs: "口味偏好 / 过敏忌口",
+    tip: '游客<b>进店前</b>就能在 Google 地图看清菜图和价格；坐下后点<b>「展示老挝语点单屏」</b>，店员一眼看懂零差错。',
+    itemsSel: n => `已选 ${n} 样`,
+    showBtn: "展示老挝语点单屏",
+    modalSub: "把此屏幕递给店员即可 · 演示单",
+    modalWa: "预订 / 通过 WhatsApp 发单",
+    close: "返回菜单",
+    waAlert: "这是演示页面！为您餐厅定制后，此按钮会直接把所选菜品发到您的 WhatsApp。"
+  },
+  th: {
+    demoBar: "หน้าตัวอย่าง · เมนูร้านอาหารแบบอินเทอร์แอคทีฟ",
+    loc: "หลวงพระบาง · เมืองเก่า",
+    heroSub: "รูปอาหารจริง ราคาชัดเจน พร้อมหน้าจอสรุปออเดอร์ภาษาลาวขนาดใหญ่ให้พนักงานดู",
+    info1s: "เปิดทุกวัน", info2s: "ราคาชัดเจน", info3: "จอสั่งภาษาลาว", info3s: "ไม่พลาดออเดอร์",
+    secSig: "เมนูแนะนำ", secTag: "รูป + ราคา", secDrinks: "เครื่องดื่มและของเคียง",
+    secPrefs: "ความต้องการพิเศษ / แพ้อาหาร",
+    tip: 'ลูกค้าเห็นรูปและราคา<b>ก่อนเข้าร้าน</b> จากนั้นกด <b>"แสดงออเดอร์ภาษาลาว"</b> ให้พนักงานอ่านง่าย ลดความผิดพลาด.',
+    itemsSel: n => `เลือกแล้ว ${n} รายการ`,
+    showBtn: "แสดงออเดอร์ภาษาลาว",
+    modalSub: "ยื่นหน้าจอนี้ให้พนักงานดู · ตัวอย่าง",
+    modalWa: "จอง / ส่งออเดอร์ผ่าน WhatsApp",
+    close: "กลับไปเมนู",
+    waAlert: "นี่คือหน้าตัวอย่าง! สำหรับร้านของคุณ ปุ่มนี้จะส่งรายการอาหารไปยัง WhatsApp ของร้านโดยตรง"
+  },
+  fr: {
+    demoBar: "DÉMO INTERACTIVE · MENU RESTAURANT (KHAMLA MEDIA)",
+    loc: "Luang Prabang · Vieille Ville",
+    heroSub: "Vraies photos, prix clairs et bon de commande en lao pour le personnel.",
+    info1s: "Tous les jours", info2s: "Prix nets", info3: "Écran Lao", info3s: "Zéro erreur",
+    secSig: "Plats Signature", secTag: "Photo + Prix", secDrinks: "Boissons & Accomp.",
+    secPrefs: "Préférences / Allergies",
+    tip: 'Les clients voient les photos et prix <b>avant d’entrer</b>, puis affichent le <b>bon en lao</b> pour commander sans barrière linguistique.',
+    itemsSel: n => `${n} article${n > 1 ? "s" : ""}`,
+    showBtn: "Afficher en Lao",
+    modalSub: "Montrez cet écran au personnel · Démo",
+    modalWa: "Réserver / Envoyer via WhatsApp",
+    close: "Retour au menu",
+    waAlert: "Page de démo ! Pour votre restaurant, ce bouton envoie la commande directement sur votre WhatsApp."
+  }
+};
+
+const DISHES = [
+  {
+    id: "01", photo: "assets/larb.jpg", price: 65000, featured: true,
+    lao: "ລາບໄກ່ + ເຂົ້າໜຽວ",
+    name: { en: "Lao Chicken Larb & Sticky Rice", la: "ລາບໄກ່ + ເຂົ້າໜຽວ", zh: "老挝鸡肉凉拌 (Larb) 配糯米饭", th: "ลาบไก่ + ข้าวเหนียว", fr: "Larb de poulet & riz gluant" },
+    desc: { en: "Minced chicken, toasted rice powder, fresh mint, lime & crisp herbs.", la: "ຊີ້ນໄກ່ສັບ ເຂົ້າຂົ້ວ ຫອມລາບ ໝາກນາວ.", zh: "嫩鸡肉末拌炒米粉、薄荷叶与青柠，配竹篓糯米饭。", th: "ไก่สับข้าวคั่ว หอมสมุนไพร เสิร์ฟพร้อมข้าวเหนียว", fr: "Poulet émincé, riz grillé, menthe fraîche, citron vert." },
+    tags: [{ k: "sig", l: { en: "Best Seller", la: "ຂາຍດີ", zh: "招牌必点", th: "ขายดี", fr: "Best-seller" } }, { k: "hot", l: { en: "Medium Spicy", la: "ເຜັດກາງ", zh: "微辣可选", th: "เผ็ดกลาง", fr: "Épicé doux" } }]
+  },
+  {
+    id: "02", photo: "assets/khao_soi.jpg", price: 55000, featured: true,
+    lao: "ເຂົ້າຊອຍຫຼວງພະບາງ",
+    name: { en: "Luang Prabang Khao Soi", la: "ເຂົ້າຊອຍຫຼວງພະບາງ", zh: "琅勃拉邦番茄肉酱米线", th: "ข้าวซอยหลวงพระบาง", fr: "Khao Soi de Luang Prabang" },
+    desc: { en: "Flat rice noodles in savory broth topped with tomato-pork ragu & herbs.", la: "ເສັ້ນເຝີນ້ຳຊຸບຫອມ ໜ້າເຂົ້າຊອຍໝູສັບ ແລະ ຜັກສົດ.", zh: "本地招牌宽米线，淋秘制番茄肉酱、香草与脆猪皮。", th: "เส้นใหญ่ในน้ำซุปใส ราดหน้าหมูสับมะเขือเทศ", fr: "Nouilles de riz, bouillon parfumé et ragù porc-tomate." },
+    tags: [{ k: "sig", l: { en: "Local Classic", la: "ແນະນຳ", zh: "本地经典", th: "สูตรดั้งเดิม", fr: "Classique" } }]
+  },
+  {
+    id: "03", price: 45000, featured: false,
+    lao: "ຕຳໝາກຫຸ່ງ",
+    name: { en: "Green Papaya Salad (Tam Mak Hoong)", la: "ຕຳໝາກຫຸ່ງ", zh: "老挝青木瓜沙拉", th: "ส้มตำหลวงพระบาง", fr: "Salade de papaye verte" },
+    tags: [{ k: "hot", l: { en: "Spicy", la: "ເຜັດ", zh: "可做不辣", th: "เผ็ด", fr: "Épicé" } }]
+  },
+  {
+    id: "04", price: 30000, featured: false,
+    lao: "ກາເຟເຢັນລາວ",
+    name: { en: "Iced Lao Coffee (Condensed Milk)", la: "ກາເຟເຢັນລາວ", zh: "老挝冰炼乳咖啡", th: "กาแฟเย็นลาว", fr: "Café glacé lao" },
+    tags: [{ k: "veg", l: { en: "Fresh Brew", la: "ຄົ້ວສົດ", zh: "现萃", th: "คั่วสด", fr: "Frais" } }]
+  },
+  {
+    id: "05", price: 25000, featured: false,
+    lao: "ນ້ຳໝາກນາວປັ່ນ",
+    name: { en: "Fresh Lime Mint Shake", la: "ນ້ຳໝາກນາວປັ່ນ", zh: "鲜青柠薄荷冰沙", th: "น้ำมะนาวมิ้นต์ปั่น", fr: "Smoothie citron-menthe" },
+    tags: [{ k: "veg", l: { en: "Vegan", la: "ເຈ", zh: "纯素", th: "เจ", fr: "Végan" } }]
+  },
+  {
+    id: "06", price: 20000, featured: false,
+    lao: "ເຂົ້າໜຽວ (ເພີ່ມ)",
+    name: { en: "Extra Sticky Rice Basket", la: "ເຂົ້າໜຽວ (ເພີ່ມ)", zh: "加一份糯米饭", th: "ข้าวเหนียวเพิ่ม", fr: "Riz gluant (suppl.)" },
+    tags: [{ k: "veg", l: { en: "Gluten-Free", la: "ບໍ່ມີກລູເຕນ", zh: "无麸质", th: "ไร้กลูเตน", fr: "Sans gluten" } }]
+  }
+];
+
+const PREFS = [
+  { id: "no_chili", lao: "ບໍ່ເຜັດ", l: { en: "No Chili", la: "ບໍ່ເຜັດ", zh: "不辣", th: "ไม่เผ็ด", fr: "Sans piment" } },
+  { id: "no_cilantro", lao: "ບໍ່ໃສ່ຫອມປ້ອມ", l: { en: "No Cilantro", la: "ບໍ່ໃສ່ຫອມປ້ອມ", zh: "不要香菜", th: "ไม่ใส่ผักชี", fr: "Sans coriandre" } },
+  { id: "no_peanut", lao: "ແພ້/ບໍ່ໃສ່ໝາກຖົ່ວ", l: { en: "No Peanuts", la: "ບໍ່ໃສ່ໝາກຖົ່ວ", zh: "无花生", th: "ไม่ใส่ถั่วลิสง", fr: "Sans arachides" } },
+  { id: "less_ice", lao: "ນ້ຳກ້ອນໜ້ອຍ", l: { en: "Less Ice", la: "ນ້ຳກ້ອນໜ້ອຍ", zh: "少冰", th: "น้ำแข็งน้อย", fr: "Peu de glaçons" } },
+  { id: "takeaway", lao: "ຫໍ່ກັບບ້ານ", l: { en: "Takeaway", la: "ຫໍ່ກັບບ້ານ", zh: "打包带走", th: "สั่งกลับบ้าน", fr: "À emporter" } }
+];
+
+let lang = "en";
+const cart = { "01": 1 };
+const activePrefs = new Set();
+
+function fmtLak(n) { return n.toLocaleString("en-US") + " LAK"; }
+function fmtUsd(n) { return "~$" + (n / RATE).toFixed(1); }
+
+function render() {
+  const t = I18N[lang];
+  document.getElementById("demoBar").textContent = t.demoBar;
+  document.getElementById("locPill").textContent = t.loc;
+  document.getElementById("heroSub").textContent = t.heroSub;
+  document.getElementById("info1s").textContent = t.info1s;
+  document.getElementById("info2s").textContent = t.info2s;
+  document.getElementById("info3").textContent = t.info3;
+  document.getElementById("info3s").textContent = t.info3s;
+  document.getElementById("secSig").textContent = t.secSig;
+  document.getElementById("secTag").textContent = t.secTag;
+  document.getElementById("secDrinks").textContent = t.secDrinks;
+  document.getElementById("secPrefs").textContent = t.secPrefs;
+  document.getElementById("tipBox").innerHTML = t.tip;
+  document.getElementById("showOrderBtn").textContent = t.showBtn;
+  document.getElementById("modalSub").textContent = t.modalSub;
+  document.getElementById("modalWaBtn").textContent = t.modalWa;
+  document.getElementById("closeModalBtn").textContent = t.close;
+
+  document.getElementById("photoDishes").innerHTML = DISHES.filter(d => d.featured).map(d => {
+    const q = cart[d.id] || 0;
+    const tagsHtml = (d.tags || []).map(tg => `<span class="tag ${tg.k}">${tg.l[lang]}</span>`).join("");
+    return `
+      <div class="dish-card">
+        <div class="dish-media">
+          <img src="${d.photo}" alt="${d.name.en}" />
+          <div class="dish-code">#${d.id}</div>
+        </div>
+        <div class="dish-body">
+          <div class="dish-head">
+            <div>
+              <div class="dish-name">${d.name[lang]}</div>
+              ${lang !== "la" ? `<div class="dish-lao">${d.lao}</div>` : ""}
+            </div>
+          </div>
+          <div class="dish-desc">${d.desc[lang]}</div>
+          <div class="tags">${tagsHtml}</div>
+          <div class="dish-foot">
+            <div class="price-box"><b>${fmtLak(d.price)}</b><small>${fmtUsd(d.price)}</small></div>
+            <div class="qty">
+              <button onclick="chg('${d.id}',-1)">−</button>
+              <span>${q}</span>
+              <button class="plus" onclick="chg('${d.id}',1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("miniDishes").innerHTML = DISHES.filter(d => !d.featured).map(d => {
+    const q = cart[d.id] || 0;
+    return `
+      <div class="mini-card">
+        <div class="mini-info">
+          <b>#${d.id} ${d.name[lang]}</b>
+          ${lang !== "la" ? `<span>${d.lao}</span>` : ""}
+          <div class="mini-price">${fmtLak(d.price)} · ${fmtUsd(d.price)}</div>
+        </div>
+        <div class="qty">
+          <button onclick="chg('${d.id}',-1)">−</button>
+          <span>${q}</span>
+          <button class="plus" onclick="chg('${d.id}',1)">+</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("prefGrid").innerHTML = PREFS.map(p =>
+    `<button class="pref-btn ${activePrefs.has(p.id) ? "active" : ""}" onclick="togglePref('${p.id}')">${p.l[lang]}</button>`
+  ).join("");
+
+  let totalQty = 0, totalLak = 0;
+  DISHES.forEach(d => {
+    const q = cart[d.id] || 0;
+    totalQty += q;
+    totalLak += q * d.price;
+  });
+  document.getElementById("bbLabel").textContent = t.itemsSel(totalQty);
+  document.getElementById("bbTotal").textContent = totalLak ? `${fmtLak(totalLak)} (${fmtUsd(totalLak)})` : "0 LAK";
+  document.getElementById("showOrderBtn").disabled = totalQty === 0;
+}
+
+function chg(id, delta) {
+  cart[id] = Math.max(0, (cart[id] || 0) + delta);
+  render();
+}
+function togglePref(id) {
+  if (activePrefs.has(id)) activePrefs.delete(id);
+  else activePrefs.add(id);
+  render();
+}
+function openOrderModal() {
+  let totalLak = 0;
+  const rows = [];
+  DISHES.forEach(d => {
+    const q = cart[d.id] || 0;
+    if (!q) return;
+    totalLak += q * d.price;
+    rows.push(`
+      <div class="order-item">
+        <div class="oi-left">
+          <b>#${d.id} ${d.lao}</b>
+          <small>${d.name.en} · ${fmtLak(d.price)}</small>
+        </div>
+        <div class="oi-qty">× ${q}</div>
+      </div>`);
+  });
+  document.getElementById("orderItems").innerHTML = rows.join("");
+  const prefsBox = document.getElementById("orderPrefsBox");
+  if (activePrefs.size) {
+    prefsBox.style.display = "block";
+    document.getElementById("orderPrefsList").innerHTML = PREFS
+      .filter(p => activePrefs.has(p.id))
+      .map(p => `<span>• ${p.lao} (${p.l.en})</span>`).join("");
+  } else {
+    prefsBox.style.display = "none";
+  }
+  document.getElementById("modalTotal").textContent = `${fmtLak(totalLak)} (${fmtUsd(totalLak)})`;
+  document.getElementById("orderModal").classList.add("open");
+}
+function openDemoWa(e) {
+  e.preventDefault();
+  alert(I18N[lang].waAlert);
+  return false;
+}
+
+document.querySelectorAll("#langBar button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#langBar button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    lang = btn.dataset.lang;
+    render();
+  });
+});
+document.getElementById("showOrderBtn").addEventListener("click", openOrderModal);
+document.getElementById("closeModalBtn").addEventListener("click", () => {
+  document.getElementById("orderModal").classList.remove("open");
+});
+document.getElementById("orderModal").addEventListener("click", (e) => {
+  if (e.target.id === "orderModal") e.target.classList.remove("open");
+});
+
+render();
+</script>
+</body>
+</html>
