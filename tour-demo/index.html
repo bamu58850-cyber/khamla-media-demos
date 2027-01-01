@@ -320,7 +320,18 @@ function bookWA() {
   const dt = document.getElementById('tdate').value || 'TBD';
   const px = document.getElementById('pax').value;
   const pk = document.getElementById('pickup').value || 'TBD';
-  const msg = `[DEMO] Hi! I'd like to book:\n• Trip: ${curTitle} (${curPrice})\n• Date: ${dt} · Passengers: ${px}\n• Pickup: ${pk}`;
+  const msg = [
+    `━━━━━━━━━━━━━━`,
+    `🎫 BOOKING VOUCHER (DEMO)`,
+    `━━━━━━━━━━━━━━`,
+    `🚐 Trip: ${curTitle}`,
+    `📅 Date: ${dt}`,
+    `👥 Passengers: ${px}`,
+    `💵 Price: ${curPrice}`,
+    `━━━━━━━━━━━━━━`,
+    `🏨 Pickup: ${pk}`,
+    `━━━━━━━━━━━━━━`
+  ].join('\n');
   alert("DEMO PREVIEW — On your live site, this opens WhatsApp directly with this ready message:\n\n" + msg);
 }
 </script>
